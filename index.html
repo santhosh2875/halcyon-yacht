@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Halcyon | 62 metre motor yacht for charter</title>
+  <meta name="description" content="Halcyon is a 62 metre motor yacht for charter, with four decks, six cabins and a crew of fifteen. Choose a deck, open its plan and walk through every room.">
+  <meta name="theme-color" content="#06161f">
+  <script>document.documentElement.classList.add("js");</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="bar">
+    <a class="mark" href="#/" id="home"><span id="markName">Halcyon</span> <small id="markKind">62 metre motor yacht</small></a>
+    <a class="btn btn-line" id="enquire" href="#">Ask about a charter</a>
+  </header>
+
+  <main>
+    <!-- 1. The yacht: hover a deck, click to open it -->
+    <section class="view view-yacht" id="viewYacht" aria-labelledby="yachtTitle">
+      <div class="frame" id="yachtFrame">
+        <div id="yachtPic"></div>
+        <div class="bands" id="bands"></div>
+      </div>
+      <div class="shade shade-yacht" aria-hidden="true"></div>
+
+      <div class="intro">
+        <h1 id="yachtTitle" tabindex="-1"></h1>
+        <p id="yachtIntro"></p>
+      </div>
+
+      <dl class="facts" id="yachtFacts"></dl>
+
+      <!-- The same decks as a list: the way in on phones and by keyboard -->
+      <ol class="deck-list" id="deckList" aria-label="The decks, from the top down"></ol>
+
+      <div class="card" id="deckCard" hidden></div>
+    </section>
+
+    <!-- 2. A deck: its cutaway plan, with a dot on every room -->
+    <section class="view view-deck" id="viewDeck" aria-labelledby="deckName" hidden>
+      <div class="plan">
+        <div class="plan-frame" id="planFrame">
+          <div id="planPic"></div>
+          <div class="dots" id="dots"></div>
+        </div>
+      </div>
+      <aside class="panel">
+        <p class="panel-where" id="deckWhere"></p>
+        <h2 id="deckName" tabindex="-1"></h2>
+        <dl class="panel-facts" id="deckFacts"></dl>
+        <p class="panel-text" id="deckText"></p>
+        <ul class="room-list" id="roomList"></ul>
+        <div class="panel-actions">
+          <a class="btn" id="deckEnquire" href="#">Ask about a charter</a>
+          <a class="btn btn-line" href="#/">Back to the yacht</a>
+        </div>
+        <p class="small-print">Demo site. The yacht, prices and contact details are invented, and the pictures are computer-generated.</p>
+      </aside>
+    </section>
+
+    <!-- 3. A room: one full-screen picture -->
+    <section class="view view-room" id="viewRoom" aria-labelledby="roomName" hidden>
+      <div class="room-pics" id="roomPics"></div>
+      <div class="shade shade-room" aria-hidden="true"></div>
+      <div class="room-copy">
+        <p class="room-where" id="roomWhere"></p>
+        <h2 id="roomName" tabindex="-1"></h2>
+        <p class="room-text" id="roomText"></p>
+      </div>
+      <div class="room-nav">
+        <ul class="tabs" id="tabs" aria-label="Other rooms on this deck"></ul>
+        <a class="back" id="roomBack" href="#/">Back to the deck plan</a>
+      </div>
+    </section>
+  </main>
+
+  <p class="place-read" id="placeRead" hidden></p>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

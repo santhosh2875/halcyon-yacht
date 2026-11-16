@@ -1,0 +1,828 @@
+:root {
+  --sea: #06161f;          /* deep water at dusk: the page */
+  --sea-2: #0c2430;        /* a shade lighter: the panel and empty picture slots */
+  --foam: #f3efe5;         /* text */
+  --mist: rgba(243, 239, 229, 0.72);
+  --rule: rgba(243, 239, 229, 0.2);
+  --brass: #e3b663;        /* the one accent: what can be opened */
+  --brass-deep: #f0c97f;
+  --ink: #06161f;          /* text on brass */
+
+  --display: "Bodoni Moda", "Didot", "Bodoni MT", Georgia, serif;
+  --text: "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --pad: clamp(18px, 3.4vw, 56px);
+  --bar-h: 72px;
+  --panel-w: clamp(340px, 30vw, 440px);
+  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  background: var(--sea);
+  color: var(--foam);
+  font-family: var(--text);
+  font-weight: 300;
+  font-size: 17px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 3px;
+}
+
+h1:focus,
+h2:focus {
+  outline: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* A picture slot. Empty slots say which file they are waiting for. */
+.pic {
+  background: var(--sea-2) center / cover no-repeat;
+}
+
+.pic.is-empty {
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--mist);
+  outline: 1px dashed var(--rule);
+  outline-offset: -10px;
+}
+
+.pic.is-empty::after {
+  content: "Add " attr(data-file) " to assets/yacht";
+}
+
+/* ---------- Buttons ---------- */
+
+.btn {
+  display: inline-block;
+  padding: 0.75em 1.4em;
+  border: 1px solid var(--brass);
+  background: var(--brass);
+  color: var(--ink);
+  font-weight: 500;
+  font-size: 0.95rem;
+  text-align: center;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.btn:hover {
+  background: var(--brass-deep);
+  border-color: var(--brass-deep);
+}
+
+.btn-line {
+  border-color: rgba(243, 239, 229, 0.6);
+  background: none;
+  color: var(--foam);
+}
+
+.btn-line:hover {
+  background: var(--foam);
+  border-color: var(--foam);
+  color: var(--ink);
+}
+
+/* ---------- Header ---------- */
+
+.bar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: var(--bar-h);
+  padding: 0 var(--pad);
+  pointer-events: none;
+}
+
+.bar > * {
+  pointer-events: auto;
+}
+
+.mark {
+  font-family: var(--display);
+  font-size: 1.9rem;
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+
+.mark small {
+  margin-left: 10px;
+  padding-left: 12px;
+  border-left: 1px solid var(--rule);
+  font-family: var(--text);
+  font-size: 0.86rem;
+  color: var(--mist);
+}
+
+/* ---------- The three views ---------- */
+
+.view {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--sea);
+  will-change: transform, opacity;
+}
+
+/* A box the shape of the picture (16:9) that always covers the screen, so
+   things placed on it in percent stay on the same part of the picture. */
+.frame {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100vw, calc(100vh * 16 / 9));
+  height: max(100vh, calc(100vw * 9 / 16));
+  transform: translate(-50%, -50%);
+}
+
+.frame > .pic {
+  position: absolute;
+  inset: 0;
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.shade-yacht {
+  background:
+    linear-gradient(to bottom, rgba(6, 22, 31, 0.55), rgba(6, 22, 31, 0) 22%),
+    radial-gradient(60% 55% at 0% 12%, rgba(6, 22, 31, 0.62), rgba(6, 22, 31, 0) 70%),
+    linear-gradient(to top, rgba(6, 22, 31, 0.78), rgba(6, 22, 31, 0) 26%);
+}
+
+.shade-room {
+  background:
+    linear-gradient(to bottom, rgba(6, 22, 31, 0.5), rgba(6, 22, 31, 0) 18%),
+    linear-gradient(to top, rgba(6, 22, 31, 0.86), rgba(6, 22, 31, 0.3) 28%, rgba(6, 22, 31, 0) 48%);
+}
+
+/* ---------- 1. The yacht ---------- */
+
+.bands {
+  position: absolute;
+  inset: 0;
+}
+
+/* The strip over one deck. It is invisible until pointed at. */
+.band {
+  position: absolute;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  transition: background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.band.is-open {
+  cursor: pointer;
+}
+
+.band.is-hot,
+.band:focus-visible {
+  border-color: rgba(243, 239, 229, 0.75);
+  border-style: dashed;
+  background: rgba(243, 239, 229, 0.08);
+}
+
+.band.is-open.is-hot,
+.band.is-open:focus-visible {
+  border-color: var(--brass);
+  border-style: solid;
+  background: rgba(227, 182, 99, 0.16);
+  box-shadow: 0 0 36px rgba(227, 182, 99, 0.45), inset 0 0 22px rgba(227, 182, 99, 0.25);
+  outline: none;
+}
+
+.intro {
+  position: absolute;
+  left: var(--pad);
+  /* In the open sky above the stern, clear of the decks. */
+  top: calc(var(--bar-h) + clamp(18px, 4.5vh, 52px));
+  width: min(23rem, 27vw);
+}
+
+.intro h1 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(2.4rem, 4.3vw, 4.1rem);
+  line-height: 0.98;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.intro p {
+  margin-top: 20px;
+  color: var(--mist);
+}
+
+.facts {
+  position: absolute;
+  left: var(--pad);
+  bottom: 30px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px clamp(18px, 2.4vw, 40px);
+}
+
+.facts dt {
+  font-size: 0.82rem;
+  color: var(--mist);
+}
+
+.facts dd {
+  font-family: var(--display);
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+
+.deck-list {
+  position: absolute;
+  right: var(--pad);
+  bottom: 30px;
+  width: min(21rem, 30vw);
+  border-top: 1px solid var(--rule);
+}
+
+.deck-list li {
+  border-bottom: 1px solid var(--rule);
+}
+
+.deck-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 2px 14px;
+  padding: 9px 2px;
+  color: var(--mist);
+}
+
+.deck-name {
+  font-family: var(--display);
+  font-size: 1.2rem;
+  line-height: 1.2;
+}
+
+.deck-state {
+  font-size: 0.82rem;
+}
+
+/* On wide screens the one-line description lives in the card beside the deck. */
+.deck-line {
+  display: none;
+}
+
+.is-open .deck-row {
+  color: var(--foam);
+}
+
+.is-open .deck-state {
+  color: var(--brass);
+}
+
+.is-open .deck-row:hover .deck-name,
+.deck-list .is-hot.is-open .deck-name {
+  color: var(--brass);
+}
+
+/* The card that appears beside a deck. */
+.card {
+  position: absolute;
+  z-index: 5;
+  width: 290px;
+  padding: 16px 18px 14px;
+  background: rgba(6, 22, 31, 0.88);
+  border: 1px solid var(--rule);
+  pointer-events: none;
+}
+
+.card h3 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 1.5rem;
+  line-height: 1.15;
+}
+
+.card p {
+  margin-top: 6px;
+  font-size: 0.93rem;
+  color: var(--mist);
+}
+
+.card .card-state {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+  font-weight: 400;
+}
+
+.card .card-state.is-open {
+  color: var(--brass);
+}
+
+/* ---------- 2. A deck ---------- */
+
+.view-deck {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--panel-w);
+  /* The same colour as the background of the deck plan pictures, so a plan
+     shows no edge. A new plan picture needs its background set to #0a1e2a. */
+  background: #0a1e2a;
+}
+
+.plan {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: calc(var(--bar-h) + 8px) clamp(12px, 2vw, 36px) 24px;
+}
+
+/* The plan picture, shown whole. Dots are placed on it in percent. */
+.plan-frame {
+  position: relative;
+  width: min(100%, calc((100vh - var(--bar-h) - 40px) * 16 / 9));
+  aspect-ratio: 16 / 9;
+}
+
+.plan-frame > .pic {
+  position: absolute;
+  inset: 0;
+  background-color: transparent;
+  background-size: contain;
+  /* Fade the last sliver of each edge into the page. */
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent), linear-gradient(to bottom, transparent, #000 4%, #000 96%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent), linear-gradient(to bottom, transparent, #000 4%, #000 96%, transparent);
+  mask-composite: intersect;
+}
+
+.dot {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border: 1px solid rgba(243, 239, 229, 0.85);
+  border-radius: 50%;
+  background: rgba(6, 22, 31, 0.5);
+  transition: transform 200ms var(--ease), border-color 200ms ease, background-color 200ms ease;
+}
+
+.dot::before {
+  content: "";
+  position: absolute;
+  inset: 11px;
+  border-radius: 50%;
+  background: var(--foam);
+  transition: background-color 200ms ease;
+}
+
+.dot.is-hot,
+.dot:focus-visible {
+  transform: scale(1.25);
+  border-color: var(--brass);
+  background: rgba(6, 22, 31, 0.8);
+  outline: none;
+  z-index: 2;
+}
+
+.dot.is-hot::before,
+.dot:focus-visible::before {
+  background: var(--brass);
+}
+
+.dot-label {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  transform: translateX(-50%);
+  display: grid;
+  gap: 1px;
+  padding: 7px 12px;
+  background: rgba(6, 22, 31, 0.92);
+  border: 1px solid var(--rule);
+  white-space: nowrap;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+}
+
+.dot-label b {
+  font-weight: 400;
+  font-size: 0.82rem;
+}
+
+.dot-label small {
+  font-size: 0.74rem;
+  color: var(--mist);
+}
+
+.dot.is-hot .dot-label,
+.dot:focus-visible .dot-label {
+  opacity: 1;
+}
+
+.panel {
+  overflow-y: auto;
+  padding: calc(var(--bar-h) + 18px) clamp(20px, 2.4vw, 38px) 28px;
+  background: rgba(6, 22, 31, 0.6);
+  border-left: 1px solid var(--rule);
+}
+
+.panel-where {
+  font-size: 0.86rem;
+  color: var(--mist);
+}
+
+.panel h2 {
+  margin-top: 6px;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(2.4rem, 3.4vw, 3.3rem);
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.panel-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 22px;
+  border-top: 1px solid var(--rule);
+}
+
+.panel-facts div {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.panel-facts div:nth-child(odd) {
+  padding-right: 14px;
+  border-right: 1px solid var(--rule);
+}
+
+.panel-facts div:nth-child(even) {
+  padding-left: 16px;
+}
+
+.panel-facts dt {
+  font-size: 0.8rem;
+  color: var(--mist);
+}
+
+.panel-facts dd {
+  font-family: var(--display);
+  font-size: 1.4rem;
+  line-height: 1.25;
+}
+
+.panel-text {
+  margin-top: 18px;
+  font-size: 0.96rem;
+  color: var(--mist);
+}
+
+.room-list {
+  margin-top: 18px;
+  border-top: 1px solid var(--rule);
+}
+
+.room-list a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 2px;
+  border-bottom: 1px solid var(--rule);
+  transition: color 160ms ease, padding 200ms var(--ease);
+}
+
+.room-list small {
+  font-size: 0.84rem;
+  color: var(--mist);
+}
+
+.room-list .is-hot a,
+.room-list a:hover {
+  padding-left: 10px;
+  color: var(--brass);
+}
+
+.panel-actions {
+  display: grid;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.small-print {
+  margin-top: 18px;
+  font-size: 0.78rem;
+  color: rgba(243, 239, 229, 0.5);
+}
+
+/* ---------- 3. A room ---------- */
+
+.room-pics,
+.room-pics > .pic {
+  position: absolute;
+  inset: 0;
+}
+
+.room-copy {
+  position: absolute;
+  left: var(--pad);
+  bottom: clamp(28px, 6vh, 60px);
+  width: min(32rem, 44vw);
+}
+
+.room-where {
+  font-size: 0.9rem;
+  color: var(--mist);
+}
+
+.room-copy h2 {
+  margin-top: 4px;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(3rem, 6vw, 5.4rem);
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.room-text {
+  margin-top: 14px;
+  color: var(--mist);
+}
+
+.room-nav {
+  position: absolute;
+  right: var(--pad);
+  bottom: clamp(28px, 6vh, 60px);
+  display: grid;
+  justify-items: end;
+  gap: 16px;
+  width: min(34rem, 46vw);
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.tabs a {
+  display: block;
+  padding: 8px 13px;
+  border: 1px solid rgba(243, 239, 229, 0.4);
+  background: rgba(6, 22, 31, 0.4);
+  font-size: 0.86rem;
+  font-weight: 400;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.tabs a:hover {
+  border-color: var(--foam);
+}
+
+.tabs a[aria-current] {
+  border-color: var(--brass);
+  background: var(--brass);
+  color: var(--ink);
+}
+
+.back {
+  padding-bottom: 2px;
+  border-bottom: 1px solid currentColor;
+  font-size: 0.92rem;
+}
+
+.back:hover {
+  color: var(--brass);
+}
+
+/* ---------- Finding positions (?place) ---------- */
+
+.place-read {
+  position: fixed;
+  left: 12px;
+  top: 84px;
+  z-index: 50;
+  padding: 8px 12px;
+  background: #fff;
+  color: #111;
+  font: 14px ui-monospace, Consolas, monospace;
+}
+
+.is-placing .band,
+.is-placing .dot {
+  border-color: #fff;
+  border-style: dashed;
+}
+
+/* ---------- Phones and narrow windows: each view is a normal page ---------- */
+
+@media (max-width: 899px) {
+  :root {
+    --bar-h: 60px;
+  }
+
+  body {
+    font-size: 16px;
+  }
+
+  .bar {
+    background: rgba(6, 22, 31, 0.92);
+    pointer-events: auto;
+  }
+
+  .mark small {
+    display: none;
+  }
+
+  .bar .btn {
+    padding: 0.55em 1em;
+    font-size: 0.88rem;
+  }
+
+  .view {
+    position: relative;
+    inset: auto;
+    min-height: 100dvh;
+    overflow: visible;
+    padding: var(--bar-h) 0 32px;
+  }
+
+  /* The picture is shown whole, across the top. */
+  .frame {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    transform: none;
+  }
+
+  .shade-yacht {
+    display: none;
+  }
+
+  .intro,
+  .facts,
+  .deck-list {
+    position: static;
+    width: auto;
+    margin: 0 var(--pad);
+  }
+
+  .intro {
+    margin-top: 26px;
+  }
+
+  .intro h1 {
+    font-size: clamp(2.6rem, 12vw, 3.6rem);
+  }
+
+  .facts {
+    margin-top: 22px;
+  }
+
+  .deck-list {
+    margin-top: 26px;
+  }
+
+  .deck-row {
+    padding: 14px 2px;
+  }
+
+  .deck-line {
+    display: block;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    font-size: 0.92rem;
+    color: var(--mist);
+  }
+
+  .deck-name {
+    font-size: 1.5rem;
+  }
+
+  .view-deck {
+    display: block;
+  }
+
+  .plan {
+    padding: 8px 0 0;
+  }
+
+  .plan-frame {
+    width: 100%;
+  }
+
+  .dot {
+    width: 28px;
+    height: 28px;
+    margin: -14px 0 0 -14px;
+  }
+
+  .dot::before {
+    inset: 9px;
+  }
+
+  .panel {
+    overflow: visible;
+    padding: 22px var(--pad) 0;
+    border-left: 0;
+    background: none;
+  }
+
+  .view-room {
+    padding-bottom: 32px;
+  }
+
+  .room-pics {
+    position: relative;
+    inset: auto;
+    height: 58dvh;
+  }
+
+  .shade-room {
+    display: none;
+  }
+
+  .room-copy,
+  .room-nav {
+    position: static;
+    width: auto;
+    margin: 22px var(--pad) 0;
+  }
+
+  .room-copy h2 {
+    font-size: clamp(2.5rem, 11vw, 3.4rem);
+  }
+
+  .room-nav {
+    justify-items: start;
+  }
+
+  .tabs {
+    justify-content: flex-start;
+  }
+
+  .tabs a {
+    padding: 10px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before {
+    transition: none !important;
+  }
+}

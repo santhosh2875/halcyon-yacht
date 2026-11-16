@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Picture guide | Halcyon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --page: #eef1f1;
+      --sheet: #fbfcfb;
+      --ink: #06161f;
+      --ink-soft: #4d5f68;
+      --line: #cfd8da;
+      --accent: #12566b;
+      --accent-deep: #0b3f50;
+      --tint: #e0eaec;
+      --sand: #f0d9a4;
+      --ok: #2d7a4f;
+      --display: "Bodoni Moda", Georgia, serif;
+      --text: "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font-family: var(--text);
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+    a { color: var(--accent); }
+    code { font-family: var(--mono); font-size: 0.88em; background: var(--tint); padding: 0.1em 0.35em; border-radius: 4px; }
+
+    /* ---------- Sticky bar: how many pictures are in the folder ---------- */
+    .bar {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 20px;
+      padding: 10px clamp(16px, 4vw, 40px);
+      background: rgba(238, 241, 241, 0.94);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .progress { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 0.92rem; font-weight: 500; }
+    .meter { width: 120px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+    .meter span { display: block; height: 100%; width: 0; background: var(--ok); transition: width 300ms ease; }
+
+    .linkbtn {
+      border: 0; background: none; padding: 0; font: inherit; font-size: 0.9rem;
+      color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+    }
+
+    /* ---------- Page ---------- */
+    main { max-width: 860px; margin: 0 auto; padding: clamp(24px, 5vw, 56px) clamp(16px, 4vw, 40px) 80px; }
+
+    h1 { margin: 0 0 0.25em; font-family: var(--display); font-weight: 400; font-size: clamp(2.3rem, 5.4vw, 3.5rem); line-height: 1.04; }
+    .lede { margin: 0 0 24px; max-width: 62ch; color: var(--ink-soft); font-size: 1.05rem; }
+
+    .step { margin-top: clamp(40px, 7vw, 72px); }
+    .step > h2 { display: flex; align-items: baseline; gap: 14px; margin: 0 0 6px; font-size: 1.45rem; font-weight: 600; line-height: 1.2; }
+    .step > h2 .num { font-family: var(--display); font-weight: 400; font-size: 2.4rem; color: var(--accent); }
+    .step > p { margin: 0 0 18px; max-width: 66ch; color: var(--ink-soft); }
+
+    /* Model recommendation */
+    .model { padding: 18px 20px; border-radius: 10px; background: var(--ink); color: var(--sheet); }
+    .model .label { margin: 0; font-size: 0.85rem; color: rgba(251, 252, 251, 0.7); }
+    .model .name { margin: 2px 0 6px; font-size: 1.45rem; font-weight: 600; line-height: 1.2; }
+    .model .why { margin: 0 0 12px; max-width: 64ch; color: rgba(251, 252, 251, 0.86); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+    .chips li { padding: 4px 11px; border-radius: 999px; background: rgba(240, 217, 164, 0.14); border: 1px solid rgba(240, 217, 164, 0.5); color: var(--sand); font-size: 0.88rem; font-weight: 500; }
+
+    /* One card per picture */
+    .asset { margin-top: 14px; padding: 16px 18px; background: var(--sheet); border: 1px solid var(--line); border-radius: 10px; }
+    .asset.is-found { border-color: var(--ok); }
+    .asset-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 10px; }
+    .asset-head h3 { margin: 0; font-size: 1.05rem; font-weight: 600; }
+    .status { margin-left: auto; padding: 2px 10px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; background: var(--page); color: var(--ink-soft); border: 1px solid var(--line); }
+    .is-found .status { background: #dff1e4; color: var(--ok); border-color: #a9d6b8; }
+
+    .pic-num { padding: 2px 10px; border-radius: 999px; background: var(--ink); color: var(--sheet); font-size: 0.82rem; font-weight: 600; white-space: nowrap; }
+    .attach { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 10px; padding: 9px 12px; border-radius: 8px; background: #f8ecd0; border: 1px solid #e6d3a3; font-size: 0.95rem; }
+    .attach.is-none { background: var(--page); border-color: var(--line); color: var(--ink-soft); }
+    .attach-pic { width: 96px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 4px; border: 1px solid var(--line); }
+    .attach-pic[hidden] { display: none; }
+
+    .which { width: 100%; margin: 18px 0 0; border-collapse: collapse; background: var(--sheet); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-size: 0.95rem; }
+    .which caption { padding: 0 0 8px; text-align: left; font-size: 1.1rem; font-weight: 600; }
+    .which th, .which td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .which th { font-weight: 600; background: var(--tint); }
+    .which tr:last-child td { border-bottom: 0; }
+
+    .asset-body { display: flex; gap: 14px; align-items: flex-start; }
+    .prompt { flex: 1; margin: 0; padding: 12px 14px; border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; background: var(--tint); font-size: 0.95rem; white-space: pre-wrap; }
+    .preview { flex: none; width: 150px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); }
+    .preview[hidden] { display: none; }
+
+    .asset-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 12px; font-size: 0.9rem; color: var(--ink-soft); }
+    .copy { border: 0; border-radius: 6px; padding: 8px 16px; background: var(--accent); color: #fff; font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+    .copy:hover { background: var(--accent-deep); }
+    .copy.is-done { background: var(--ok); }
+
+    .note { margin: 14px 0 0; padding: 12px 14px; border-radius: 10px; background: #f8ecd0; border: 1px solid #e6d3a3; font-size: 0.93rem; }
+
+    @media (max-width: 620px) {
+      .bar { position: static; }
+      .asset-body { flex-direction: column; }
+      .preview { width: 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) { .meter span { transition: none; } }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <div class="progress" aria-live="polite">
+      <div class="meter" aria-hidden="true"><span id="meterFill"></span></div>
+      <span id="progressText">Checking folder</span>
+      <button class="linkbtn" id="recheck" type="button">Check folder again</button>
+    </div>
+  </div>
+
+  <main>
+    <h1>Sixteen pictures, no video</h1>
+    <p class="lede">
+      One picture of the yacht, two cutaway deck plans, and thirteen rooms. Make them in this
+      order, because later pictures need an earlier one attached. Every card below says which
+      picture to attach.
+    </p>
+
+    <table class="which">
+      <caption>Which picture to attach in Higgsfield</caption>
+      <thead><tr><th>When you make</th><th>Attach this picture</th></tr></thead>
+      <tbody>
+        <tr><td>Picture 1, the yacht</td><td>Nothing</td></tr>
+        <tr><td>Picture 2, Owner's Deck plan<br>Picture 3, Main Deck plan</td><td>Picture 1, the yacht</td></tr>
+        <tr><td>Pictures 4 to 10, the seven Owner's Deck rooms</td><td>Picture 2, Owner's Deck plan</td></tr>
+        <tr><td>Pictures 11 to 16, the six Main Deck rooms</td><td>Picture 3, Main Deck plan</td></tr>
+      </tbody>
+    </table>
+
+    <div class="model">
+      <p class="label">Model to pick in Higgsfield</p>
+      <p class="name">Nano Banana Pro</p>
+      <p class="why">Marked Unlimited in your Higgsfield account, so with the Unlimited switch on it costs no credits. Use it for all sixteen so they share one look.</p>
+      <ul class="chips"><li>Unlimited switch on</li><li>Resolution 2K</li><li>Every picture 16:9</li></ul>
+    </div>
+
+    <p class="note">
+      <b>You only send me the pictures.</b> Download them as they come out of Higgsfield and send
+      me the zip. I name them, and I place the deck strips on the yacht and the dots on the
+      plans by looking at your pictures.
+    </p>
+
+    <div id="groups"></div>
+  </main>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const DIR = "assets/yacht";
+    const TYPES = ["jpg", "png", "webp", "jpeg"];
+
+    const LOOK = "Photorealistic, highly detailed, natural colours. No people, no text, no logos, no labels.";
+    const STYLE = "Interior style throughout: pale oak and walnut, cream leather and linen, brushed brass details, soft hidden lighting.";
+    const ROOM = (what) => `Use the attached image: this is a room on that deck of the same superyacht, built from the same materials. ${what} ${STYLE} The sea at dusk is visible outside, calm and deep blue with an orange glow on the horizon. Wide interior photograph for a yacht charter brochure, taken at eye level. ${LOOK} 16:9.`;
+
+    const GROUPS = [
+      {
+        title: "The yacht",
+        intro: "Make this one first and attach nothing. You will attach it later when you make the two deck plans.",
+        note: "<b>Check before going on:</b> the yacht is seen exactly from the side, it fills almost the whole width of the picture, and you can clearly count four levels one above the other. The decks are picked by hovering over them, so if the yacht is small or the levels are thin, generate it again.",
+        items: [
+          { file: "yacht", title: "The yacht, from the side",
+            text: `A close-up photograph of a modern 62 metre white superyacht at anchor in a calm bay just after sunset, taken from a boat at water level with a long lens. The camera is exactly side-on to the yacht, in perfect flat profile, not from the front quarter and not from the back quarter, with the bow pointing right. The yacht is very large in the picture: it stretches from near the left edge to near the right edge, and its top deck reaches into the upper third of the picture. Only a thin strip of water is below it and a band of sky above it. The yacht has a tall superstructure with four levels clearly stacked one above the other, each one a tall, separate horizontal band: a lower deck shown by a long row of large windows in the white hull, a main deck above it with full-height glass, an upper deck above that with full-height glass, and an open sun deck on top with a mast. Warm lights are on inside every deck, and the open decks are teak. Deep blue dusk sky with an orange glow at the horizon, and dark hills with a few lights far behind. ${LOOK} 16:9.` },
+        ],
+      },
+      {
+        title: "The two deck plans",
+        intro: "Each is a cutaway model of one deck, like an architect's model with the roof lifted off. For both, attach Picture 1 (the yacht).",
+        note: "<b>Check each plan:</b> the background is plain dark blue with nothing else in it, the whole deck is in the picture, and you can tell the rooms apart. I put a dot on each room, so every room listed in the prompt needs to be visible.",
+        items: [
+          { file: "plan-upper", title: "Owner's Deck plan", ref: "yacht",
+            text: `Use the attached image: this is one deck of that same superyacht, shown as a cutaway isometric model with the roof removed, seen from above at a three-quarter angle, with the bow at the upper left and the stern at the lower right. The whole deck is in the picture, centred, on a plain deep navy blue background with nothing else around it. From bow to stern the deck has: an open teak terrace at the bow with a small round spa pool and sun beds; a wheelhouse with control consoles and captain's chairs; a large owner's bedroom with a king bed facing forward; a pale marble bathroom with a freestanding bath; a small study with a desk and bookshelves; a sky lounge with long sofas and a bar; and an open teak deck at the stern with one long dining table and twelve chairs. ${STYLE} Warm lights glow inside every room. Architectural model render. ${LOOK} No dimensions. 16:9.` },
+          { file: "plan-main", title: "Main Deck plan", ref: "yacht",
+            text: `Use the attached image: this is one deck of that same superyacht, shown as a cutaway isometric model with the roof removed, seen from above at a three-quarter angle, with the bow at the upper left and the stern at the lower right. The whole deck is in the picture, centred, on a plain deep navy blue background with nothing else around it. From bow to stern the deck has: a large VIP bedroom with a king bed at the bow; a smaller cabin with two single beds; a dining room with a long walnut table and twelve chairs under a glass chandelier; a wide main salon with two long sofas and a grand piano; a shaded open teak deck with outdoor sofas and a low table; and at the very stern a long narrow swimming pool glowing turquoise. ${STYLE} Warm lights glow inside every room. Architectural model render. ${LOOK} No dimensions. 16:9.` },
+        ],
+      },
+      {
+        title: "Rooms on the Owner's Deck",
+        intro: "Seven rooms. For every one, attach Picture 2 (the Owner's Deck plan), so the rooms look like they belong to that deck.",
+        items: [
+          { file: "upper-suite", title: "Owner's Suite", ref: "plan-upper", text: ROOM("The owner's bedroom: a king bed with a tall cream headboard facing a wide curved wall of glass that looks forward over the bow, a pale carpet, two walnut bedside tables with brass lamps, and a small sofa by the window.") },
+          { file: "upper-bath", title: "Owner's Bath", ref: "plan-upper", text: ROOM("The owner's bathroom: pale veined marble on the walls and floor, a freestanding oval bath beside a large window, a double basin with brass taps under a lit mirror, and a glass rain shower.") },
+          { file: "upper-terrace", title: "Private Terrace", ref: "plan-upper", text: ROOM("The private terrace at the bow, outdoors: a teak deck with a small round spa pool glowing turquoise, two wide sun beds with cream cushions, lanterns on the deck, and the bow rail and open sea beyond.") },
+          { file: "upper-study", title: "Study", ref: "plan-upper", text: ROOM("A small study: a walnut desk with a leather chair, a full wall of bookshelves with books and brass lamps, a reading armchair, and a window onto the sea.") },
+          { file: "upper-lounge", title: "Sky Lounge", ref: "plan-upper", text: ROOM("The sky lounge: two long cream sofas facing each other over a low stone table, a walnut bar with brass stools along one side, and tall windows on three sides.") },
+          { file: "upper-dining", title: "Open-air Dining", ref: "plan-upper", text: ROOM("The open aft deck, outdoors: one long teak dining table set for twelve with candles, glassware and white flowers, lanterns overhead, a teak floor, and the yacht's wake and the sea stretching out behind.") },
+          { file: "upper-bridge", title: "Bridge", ref: "plan-upper", text: ROOM("The wheelhouse: a wide curved control console with dark screens and brass throttles, two leather captain's chairs, a raised leather guest bench behind them, and a full curved windscreen looking forward over the bow.") },
+        ],
+      },
+      {
+        title: "Rooms on the Main Deck",
+        intro: "Six rooms. For every one, attach Picture 3 (the Main Deck plan).",
+        items: [
+          { file: "main-salon", title: "Main Salon", ref: "plan-main", text: ROOM("The main salon: a wide room with full-height glass on both sides, two long cream sofas, a black grand piano, a large pale rug, and glass doors folded open onto the aft deck.") },
+          { file: "main-dining", title: "Dining Room", ref: "plan-main", text: ROOM("The dining room: a long polished walnut table set for twelve under a glass chandelier, cream upholstered chairs, a walnut sideboard with flowers, and tall windows on one side.") },
+          { file: "main-vip", title: "VIP Suite", ref: "plan-main", text: ROOM("The VIP bedroom: a king bed with a cream headboard, a sofa at the foot of the bed, walnut wall panels, an open doorway to a dressing room, and wide windows on both sides.") },
+          { file: "main-twin", title: "Twin Cabin", ref: "plan-main", text: ROOM("A guest cabin with two single beds side by side, cream linen, a walnut bedside table between them with a brass lamp, and a long window at pillow height.") },
+          { file: "main-aft", title: "Aft Deck", ref: "plan-main", text: ROOM("The shaded aft deck, outdoors: deep outdoor sofas with cream cushions around a low teak table set with breakfast, a teak floor, and steps leading down towards the pool.") },
+          { file: "main-pool", title: "Pool", ref: "plan-main", text: ROOM("The pool at the stern, outdoors: a long narrow swimming pool glowing turquoise with a glass end wall looking straight out over the sea, teak decking, and two sun beds with rolled towels.") },
+        ],
+      },
+    ];
+
+    const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+    // Every picture gets a number, so "attach Picture 2" always means one thing.
+    const numbered = {};
+    GROUPS.flatMap((g) => g.items).forEach((item, n) => { item.n = n + 1; numbered[item.file] = item; });
+
+    const attachLine = (item) => {
+      if (!item.ref) return `<p class="attach is-none"><b>Attach:</b> nothing. Only paste the prompt.</p>`;
+      const r = numbered[item.ref];
+      return `<p class="attach"><b>Attach:</b> Picture ${r.n}, ${esc(r.title)}<img class="attach-pic" alt="" hidden data-ref="${esc(r.file)}"></p>`;
+    };
+
+    const cards = [];
+    GROUPS.forEach((group, i) => {
+      const section = document.createElement("section");
+      section.className = "step";
+      section.innerHTML =
+        `<h2><span class="num">${i + 1}</span> ${esc(group.title)}</h2>` +
+        `<p>${esc(group.intro)}</p>` +
+        (group.note ? `<p class="note">${group.note}</p>` : "");
+      group.items.forEach((item) => {
+        const el = document.createElement("article");
+        el.className = "asset";
+        el.innerHTML =
+          `<div class="asset-head"><span class="pic-num">Picture ${item.n}</span><h3>${esc(item.title)}</h3><span class="status">Not in the site yet</span></div>` +
+          attachLine(item) +
+          `<div class="asset-body"><p class="prompt"></p><img class="preview" alt="" hidden></div>` +
+          `<div class="asset-foot"><button class="copy" type="button">Copy prompt</button>` +
+          `<span>Goes in the site as <code>${esc(item.file)}.jpg</code></span></div>`;
+        el.querySelector(".prompt").textContent = item.text;
+        el.querySelector(".copy").addEventListener("click", (e) => copy(item.text, e.currentTarget));
+        section.append(el);
+        cards.push({ el, file: item.file });
+      });
+      document.getElementById("groups").append(section);
+    });
+
+    async function copy(text, button) {
+      let ok = false;
+      try { await navigator.clipboard.writeText(text); ok = true; }
+      catch (_) {
+        const ta = document.createElement("textarea");
+        ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.append(ta); ta.select();
+        try { ok = document.execCommand("copy"); } catch (_) { ok = false; }
+        ta.remove();
+      }
+      button.textContent = ok ? "Copied" : "Select the text and copy it";
+      button.classList.toggle("is-done", ok);
+      window.setTimeout(() => { button.textContent = "Copy prompt"; button.classList.remove("is-done"); }, 1800);
+    }
+
+    function findStill(file) {
+      return new Promise((resolve) => {
+        const attempt = (n) => {
+          if (n >= TYPES.length) return resolve(null);
+          const url = `${DIR}/${file}.${TYPES[n]}`;
+          const img = new Image();
+          img.onload = () => resolve(url);
+          img.onerror = () => attempt(n + 1);
+          img.src = `${url}?t=${Date.now()}`;
+        };
+        attempt(0);
+      });
+    }
+
+    let run = 0;
+    async function checkFolder() {
+      const mine = ++run;
+      const found = await Promise.all(cards.map((c) => findStill(c.file)));
+      if (mine !== run) return;
+      found.forEach((url, i) => {
+        const card = cards[i];
+        card.el.classList.toggle("is-found", Boolean(url));
+        card.el.querySelector(".status").textContent = url ? "In the site" : "Not in the site yet";
+        const preview = card.el.querySelector(".preview");
+        preview.hidden = !url;
+        if (url) preview.src = url;
+      });
+      // Show a small copy of the picture to attach, once that picture is in the site.
+      const urls = {};
+      cards.forEach((c, i) => { urls[c.file] = found[i]; });
+      document.querySelectorAll(".attach-pic").forEach((img) => {
+        const url = urls[img.dataset.ref];
+        img.hidden = !url;
+        if (url) img.src = url;
+      });
+      const done = found.filter(Boolean).length;
+      document.getElementById("meterFill").style.width = `${(done / cards.length) * 100}%`;
+      document.getElementById("progressText").textContent =
+        done === cards.length ? `All ${cards.length} pictures are in the site` : `${done} of ${cards.length} pictures in the site`;
+    }
+
+    document.getElementById("recheck").addEventListener("click", checkFolder);
+    window.addEventListener("focus", checkFolder);
+    checkFolder();
+  })();
+  </script>
+</body>
+</html>

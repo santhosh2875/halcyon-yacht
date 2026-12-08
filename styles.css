@@ -665,6 +665,742 @@ h2:focus {
   border-style: dashed;
 }
 
+/* ================= Below the yacht: the sections that slide up over the picture ================= */
+
+/* On the yacht page the bar carries links to the sections, and turns solid once the page has risen over the picture. */
+.bar-nav {
+  display: none;
+  gap: clamp(18px, 2.4vw, 38px);
+  margin: 0 auto;
+  font-size: 0.92rem;
+  letter-spacing: 0.02em;
+}
+
+.bar-nav a {
+  padding: 8px 0;
+  color: var(--mist);
+  border-bottom: 1px solid transparent;
+  transition: color 180ms ease, border-color 180ms ease;
+}
+
+.bar-nav a:hover {
+  color: var(--foam);
+  border-color: var(--brass);
+}
+
+.bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(6, 22, 31, 0.86);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--rule);
+  opacity: 0;
+  transition: opacity 300ms ease;
+  pointer-events: none;
+}
+
+html.is-scrolled[data-level="yacht"] .bar::before {
+  opacity: 1;
+}
+
+/* The way down from the picture. */
+.cue {
+  position: absolute;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%);
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 4px;
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+  color: var(--foam);
+}
+
+.cue span {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(243, 239, 229, 0.55);
+  border-radius: 50%;
+  animation: bob 2.4s ease-in-out infinite;
+}
+
+.cue:hover span {
+  border-color: var(--brass);
+  color: var(--brass);
+}
+
+@keyframes bob {
+  50% { transform: translateY(5px); }
+}
+
+.below {
+  position: relative;
+  z-index: 5;
+  background: var(--sea);
+}
+
+html:not([data-level="yacht"]) .below,
+html:not([data-level="yacht"]) .bar-nav {
+  display: none;
+}
+
+.sec {
+  padding: clamp(72px, 11vw, 170px) var(--pad);
+  scroll-margin-top: calc(var(--bar-h) - 8px);
+  border-top: 1px solid var(--rule);
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: clamp(18px, 2.2vw, 30px);
+  font-size: 0.8rem;
+  font-weight: 400;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--brass);
+}
+
+.eyebrow::before {
+  content: "";
+  width: 44px;
+  height: 1px;
+  background: var(--brass);
+}
+
+.sec-title {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(2.3rem, 5.2vw, 5rem);
+  line-height: 1;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+  max-width: 17ch;
+}
+
+.sec-head {
+  margin-bottom: clamp(40px, 6vw, 90px);
+}
+
+.sec-lede {
+  margin-top: clamp(18px, 2vw, 28px);
+  max-width: 46ch;
+  color: var(--mist);
+  font-size: 1.08rem;
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--brass);
+  color: var(--brass);
+  font-weight: 400;
+  transition: gap 220ms var(--ease), color 180ms ease;
+}
+
+.more:hover {
+  gap: 16px;
+  color: var(--brass-deep);
+}
+
+/* Parts rise into place as they come into view. */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 900ms var(--ease), transform 900ms var(--ease);
+}
+
+.reveal.in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- The yacht in a sentence, and four numbers ---------- */
+
+.sec-life {
+  border-top: 0;
+}
+
+.life-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: clamp(28px, 6vw, 110px);
+  align-items: end;
+}
+
+.sec-life .sec-title {
+  font-size: clamp(2.5rem, 6vw, 6rem);
+  max-width: 14ch;
+}
+
+.life-text {
+  display: grid;
+  gap: 1em;
+  max-width: 40ch;
+  color: var(--mist);
+  font-size: 1.1rem;
+}
+
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: clamp(56px, 8vw, 130px);
+  border-top: 1px solid var(--rule);
+}
+
+.numbers > div {
+  padding: clamp(20px, 2.6vw, 38px) clamp(12px, 2vw, 30px) 0 0;
+}
+
+.numbers > div + div {
+  padding-left: clamp(12px, 2vw, 30px);
+  border-left: 1px solid var(--rule);
+}
+
+.numbers dd {
+  font-family: var(--display);
+  font-size: clamp(2.8rem, 6.4vw, 6.4rem);
+  line-height: 0.95;
+  font-variant-numeric: lining-nums;
+}
+
+.numbers dd small {
+  margin-left: 0.22em;
+  font-family: var(--text);
+  font-size: 0.24em;
+  letter-spacing: 0.08em;
+  color: var(--brass);
+}
+
+.numbers dt {
+  margin-top: 12px;
+  font-size: 0.92rem;
+  color: var(--mist);
+}
+
+/* ---------- A day on board: the picture stays, the hours scroll past ---------- */
+
+.day-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 96px);
+  align-items: start;
+}
+
+.day-stage {
+  position: sticky;
+  top: calc(var(--bar-h) + 14px);
+  height: calc(100vh - var(--bar-h) - 42px);
+  min-height: 420px;
+  overflow: hidden;
+  background: var(--sea-2);
+}
+
+.day-stage img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.07);
+  transition: opacity 1000ms ease, transform 7s ease-out;
+}
+
+.day-stage img.on {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.day-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(6, 22, 31, 0.82), rgba(6, 22, 31, 0) 46%);
+}
+
+.day-clock {
+  position: absolute;
+  left: clamp(18px, 2.4vw, 36px);
+  bottom: clamp(14px, 1.8vw, 26px);
+  font-family: var(--display);
+  font-size: clamp(3.4rem, 7.4vw, 7.6rem);
+  line-height: 0.9;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.day-place {
+  position: absolute;
+  right: clamp(18px, 2.4vw, 36px);
+  bottom: clamp(20px, 2.4vw, 34px);
+  font-size: 0.86rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mist);
+  text-align: right;
+}
+
+.moment {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 14px;
+  min-height: 66vh;
+  padding: 24px 0 24px clamp(20px, 2.4vw, 36px);
+  border-left: 1px solid var(--rule);
+  opacity: 0.3;
+  transition: opacity 500ms ease, border-color 500ms ease;
+}
+
+.moment.on {
+  opacity: 1;
+  border-left-color: var(--brass);
+}
+
+.moment:first-child {
+  min-height: 52vh;
+  align-content: start;
+}
+
+.moment-pic {
+  display: none;
+}
+
+.moment-time {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  font-family: var(--display);
+  font-size: 1.5rem;
+  color: var(--brass);
+  font-variant-numeric: lining-nums;
+}
+
+.moment-time span {
+  font-family: var(--text);
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--mist);
+}
+
+.moment h3 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(1.9rem, 3vw, 3rem);
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+.moment-text {
+  max-width: 36ch;
+  color: var(--mist);
+}
+
+/* ---------- The decks: a list, and the deck you point at beside it ---------- */
+
+.decks-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: clamp(28px, 5vw, 90px);
+  align-items: start;
+}
+
+.deck-rows {
+  border-top: 1px solid var(--rule);
+}
+
+.deck-rows li {
+  border-bottom: 1px solid var(--rule);
+}
+
+.deck-item {
+  display: grid;
+  grid-template-columns: 3.2rem minmax(0, 1fr);
+  gap: 6px 10px;
+  padding: clamp(18px, 2.2vw, 30px) 4px;
+  transition: padding 300ms var(--ease), background-color 300ms ease;
+}
+
+.deck-no {
+  padding-top: 0.5em;
+  font-size: 0.82rem;
+  letter-spacing: 0.14em;
+  color: var(--mist);
+}
+
+.deck-main {
+  display: grid;
+  gap: 6px;
+}
+
+.deck-main b {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(1.9rem, 3.1vw, 3.1rem);
+  line-height: 1.02;
+  transition: color 250ms ease;
+}
+
+.deck-main > span {
+  color: var(--mist);
+  max-width: 42ch;
+}
+
+.deck-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-top: 6px;
+  font-size: 0.86rem;
+}
+
+.deck-facts i {
+  font-style: normal;
+  color: var(--mist);
+}
+
+.deck-facts em {
+  font-style: normal;
+  color: var(--foam);
+}
+
+.deck-go {
+  grid-column: 2;
+  margin-top: 8px;
+  font-size: 0.9rem;
+  color: var(--mist);
+}
+
+.deck-item.is-open .deck-go {
+  color: var(--brass);
+}
+
+.deck-item.is-hot {
+  padding-left: 14px;
+  background: rgba(243, 239, 229, 0.035);
+}
+
+.deck-item.is-open.is-hot .deck-main b {
+  color: var(--brass);
+}
+
+.deck-view {
+  position: sticky;
+  top: calc(var(--bar-h) + 24px);
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--sea-2);
+  border: 1px solid var(--rule);
+}
+
+.deck-shot {
+  position: absolute;
+  inset: 0;
+  background: center / cover no-repeat;
+  opacity: 0;
+  transform: scale(1.05);
+  transition: opacity 600ms ease, transform 1200ms var(--ease);
+}
+
+.deck-shot.is-plan {
+  background-size: contain;
+  background-color: var(--sea);
+}
+
+.deck-shot.on {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.deck-view-name {
+  position: absolute;
+  left: 16px;
+  bottom: 12px;
+  padding: 6px 12px;
+  background: rgba(6, 22, 31, 0.82);
+  border: 1px solid var(--rule);
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* ---------- Particulars ---------- */
+
+.spec-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(32px, 7vw, 130px);
+  align-items: start;
+}
+
+.sec-spec .sec-title {
+  font-size: clamp(2.1rem, 4.2vw, 4.1rem);
+  max-width: 15ch;
+}
+
+.toys-title {
+  margin-top: clamp(30px, 4vw, 56px);
+  font-size: 0.8rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--mist);
+}
+
+.toys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.toys li {
+  padding: 8px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 99px;
+  font-size: 0.92rem;
+}
+
+.spec-rows {
+  border-top: 1px solid var(--rule);
+}
+
+.spec-rows > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 20px;
+  padding: 15px 2px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.spec-rows dt {
+  color: var(--mist);
+}
+
+.spec-rows dd {
+  font-family: var(--display);
+  font-size: 1.45rem;
+  font-variant-numeric: lining-nums;
+}
+
+/* ---------- Charter: two seasons ---------- */
+
+.seasons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--rule);
+}
+
+.season {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  padding: clamp(26px, 4vw, 64px);
+  transition: background-color 400ms ease, opacity 900ms var(--ease), transform 900ms var(--ease);
+}
+
+.season + .season {
+  border-left: 1px solid var(--rule);
+}
+
+.season:hover {
+  background: rgba(227, 182, 99, 0.06);
+}
+
+.season-when {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  font-size: 0.8rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--brass);
+}
+
+.season-when span {
+  letter-spacing: 0.06em;
+  text-transform: none;
+  font-size: 0.92rem;
+  color: var(--mist);
+}
+
+.season h3 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(2.2rem, 4.4vw, 4.4rem);
+  line-height: 1;
+}
+
+.season ul {
+  display: grid;
+  gap: 2px;
+  margin-top: 6px;
+  color: var(--mist);
+  font-size: 1.08rem;
+}
+
+.season-rate {
+  margin-top: clamp(14px, 2vw, 30px);
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+}
+
+.season-rate b {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(1.7rem, 2.6vw, 2.5rem);
+  font-variant-numeric: lining-nums;
+}
+
+.season-rate small {
+  font-size: 0.9rem;
+  color: var(--mist);
+}
+
+.charter-note {
+  margin-top: 22px;
+  max-width: 62ch;
+  font-size: 0.94rem;
+  color: var(--mist);
+}
+
+/* ---------- Enquire ---------- */
+
+.ask-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(32px, 7vw, 130px);
+  align-items: start;
+}
+
+.sec-ask .sec-title {
+  font-size: clamp(2.1rem, 4.2vw, 4.1rem);
+  max-width: 13ch;
+}
+
+.ask-lines {
+  display: grid;
+  gap: 4px;
+  margin-top: clamp(26px, 3.4vw, 46px);
+  font-family: var(--display);
+  font-size: 1.35rem;
+}
+
+.ask-lines a:hover {
+  color: var(--brass);
+}
+
+.ask-form {
+  display: grid;
+  gap: 22px;
+}
+
+.ask-form label {
+  display: grid;
+  gap: 6px;
+}
+
+.ask-form label span {
+  font-size: 0.8rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--mist);
+}
+
+.ask-form input,
+.ask-form select,
+.ask-form textarea {
+  width: 100%;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid rgba(243, 239, 229, 0.4);
+  border-radius: 0;
+  background: none;
+  color: var(--foam);
+  font: inherit;
+  font-size: 1.1rem;
+  resize: vertical;
+  transition: border-color 200ms ease;
+}
+
+.ask-form select option {
+  background: var(--sea-2);
+  color: var(--foam);
+}
+
+.ask-form input:focus,
+.ask-form select:focus,
+.ask-form textarea:focus {
+  outline: none;
+  border-bottom-color: var(--brass);
+}
+
+.ask-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+}
+
+.ask-form .btn {
+  justify-self: start;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.ask-msg {
+  min-height: 1.5em;
+  font-size: 0.95rem;
+}
+
+.ask-msg.good {
+  color: var(--brass);
+}
+
+.ask-msg.bad {
+  color: #f0a08a;
+}
+
+/* ---------- The foot of the page ---------- */
+
+.foot {
+  overflow: hidden;
+  border-top: 1px solid var(--rule);
+  padding: clamp(30px, 5vw, 70px) var(--pad) 26px;
+}
+
+.foot-mark {
+  font-family: var(--display);
+  font-size: clamp(5rem, 23vw, 24rem);
+  line-height: 0.82;
+  letter-spacing: -0.02em;
+  text-align: center;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(243, 239, 229, 0.28);
+  user-select: none;
+}
+
+.foot-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-top: clamp(22px, 3vw, 40px);
+  font-size: 0.86rem;
+  color: var(--mist);
+}
+
+
 /* ---------- Phones and narrow windows: each view is a normal page ---------- */
 
 @media (max-width: 899px) {
@@ -825,4 +1561,224 @@ h2:focus {
   *::before {
     transition: none !important;
   }
+}
+
+/* ---------- Wide screens: the yacht stays put and the page rises over it ---------- */
+
+@media (min-width: 900px) {
+  .below {
+    margin-top: 100vh;
+    box-shadow: 0 -30px 90px rgba(0, 0, 0, 0.55);
+  }
+
+  .cue {
+    display: flex;
+  }
+
+  .view-yacht .frame {
+    transform: translate(-50%, -50%) scale(calc(1 + var(--lift, 0) * 0.07));
+  }
+
+  .view-yacht::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--sea);
+    opacity: calc(var(--lift, 0) * 0.8);
+    pointer-events: none;
+  }
+}
+
+@media (min-width: 1180px) {
+  .bar-nav {
+    display: flex;
+  }
+}
+
+/* ---------- Phones and narrow windows ---------- */
+
+@media (max-width: 899px) {
+  html[data-level="yacht"] .view-yacht {
+    min-height: 0;
+    padding-bottom: 44px;
+  }
+
+  .life-grid,
+  .day-grid,
+  .decks-grid,
+  .spec-grid,
+  .ask-grid,
+  .seasons {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .numbers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .numbers > div {
+    padding: 22px 12px 22px 0;
+  }
+
+  .numbers > div + div {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .numbers > div:nth-child(even) {
+    padding-left: 16px;
+    border-left: 1px solid var(--rule);
+  }
+
+  .numbers > div:nth-child(n + 3) {
+    border-top: 1px solid var(--rule);
+  }
+
+  /* each hour is its own card, with its picture */
+  .day-stage {
+    display: none;
+  }
+
+  .moment,
+  .moment:first-child {
+    min-height: 0;
+    align-content: start;
+    padding: 0 0 46px;
+    border-left: 0;
+    opacity: 1;
+  }
+
+  .moment-pic {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    margin-bottom: 6px;
+    background: var(--sea-2);
+  }
+
+  .deck-view {
+    display: none;
+  }
+
+  .deck-item {
+    grid-template-columns: 2.4rem minmax(0, 1fr);
+  }
+
+  .season + .season {
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .ask-two {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+
+  .cue span {
+    animation: none;
+  }
+}
+
+/* ---------- The sections below the yacht are light: warm ivory paper, deep navy ink ---------- */
+/* The same names as the dark page, given new values here, so every rule above turns over with them. */
+
+.below {
+  --sea: #f7f2e8;                    /* the paper */
+  --sea-2: #ece4d3;                  /* a shade deeper: empty picture slots */
+  --foam: #0b1f2a;                   /* the ink */
+  --mist: rgba(11, 31, 42, 0.7);
+  --rule: rgba(11, 31, 42, 0.16);
+  --brass: #8d6216;                  /* the accent, deep enough to read on paper */
+  --brass-deep: #6f4b0c;
+  color: var(--foam);
+}
+
+/* Pictures keep the dark page's colours: light words over them, navy behind the deck plans. */
+.below .day-stage,
+.below .deck-view {
+  --sea: #06161f;
+  --sea-2: #0c2430;
+  --foam: #f3efe5;
+  --mist: rgba(243, 239, 229, 0.78);
+  --rule: rgba(243, 239, 229, 0.2);
+  color: var(--foam);
+}
+
+.below .deck-view {
+  border-color: rgba(11, 31, 42, 0.16);
+  box-shadow: 0 30px 70px -30px rgba(11, 31, 42, 0.45);
+}
+
+.below .day-stage {
+  box-shadow: 0 40px 90px -40px rgba(11, 31, 42, 0.5);
+}
+
+.below .deck-item.is-hot {
+  background: rgba(11, 31, 42, 0.045);
+}
+
+.below .season:hover {
+  background: rgba(141, 98, 22, 0.07);
+}
+
+.below .btn {
+  border-color: var(--foam);
+  background: var(--foam);
+  color: #f7f2e8;
+}
+
+.below .btn:hover {
+  border-color: var(--brass);
+  background: var(--brass);
+}
+
+.below .ask-form input,
+.below .ask-form select,
+.below .ask-form textarea {
+  border-bottom-color: rgba(11, 31, 42, 0.35);
+}
+
+.below .ask-form select option {
+  background: #fff;
+  color: #0b1f2a;
+}
+
+.below .ask-msg.bad {
+  color: #a8391f;
+}
+
+.below .foot-mark {
+  -webkit-text-stroke-color: rgba(11, 31, 42, 0.3);
+}
+
+.below ::selection {
+  background: #0b1f2a;
+  color: #f7f2e8;
+}
+
+/* Dark letters on paper look thinner than light ones on navy, so the display face is a step heavier here. */
+.below .sec-title,
+.below h3,
+.below .numbers dd,
+.below .deck-main b,
+.below .spec-rows dd,
+.below .season-rate b,
+.below .moment-time,
+.below .ask-lines {
+  font-weight: 500;
+}
+
+.below .sec-life .sec-title {
+  max-width: 17ch;
+}
+
+.below .season h3 {
+  font-size: clamp(2rem, 3.7vw, 3.8rem);
 }

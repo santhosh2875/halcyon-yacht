@@ -3,7 +3,7 @@
 
   const data = window.HALCYON;
   const DIR = "assets/yacht";
-  const IMAGE_TYPES = ["jpg", "png", "webp", "jpeg"];
+  const IMAGE_TYPES = ["webp", "jpg", "png", "jpeg"];
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const wide = window.matchMedia("(min-width: 900px)");
 
@@ -19,7 +19,7 @@
 
   /* ================= Pictures ================= */
 
-  // A picture may be saved as .jpg, .png or .webp: try each in turn, once.
+  // A picture may be saved as .webp, .jpg or .png: try each in turn, once.
   const found = new Map();
   function find(name) {
     if (!found.has(name)) {
@@ -36,24 +36,56 @@
     }
     return found.get(name);
   }
+  // Each picture also has a small copy (<name>-s.webp, about 10 KB) that is shown at once while the full one arrives.
+  const smalls = new Map();
+  function small(name) {
+    if (!smalls.has(name)) {
+      smalls.set(name, new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(img.src);
+        img.onerror = () => resolve(null);
+        img.src = `${DIR}/${name}-s.webp`;
+      }));
+    }
+    return smalls.get(name);
+  }
 
-  // Show a picture as an element's background. Until the file exists, the
-  // element says which file it is waiting for.
+  // Show a picture as an element's background: its small copy first, then the full one.
+  // Until the file exists, the element says which file it is waiting for.
   function picture(el, name) {
     el.classList.add("pic");
     el.classList.remove("is-empty");
     el.style.backgroundImage = "";
     el.dataset.want = name;
+    let sharp = false;
+    small(name).then((url) => {
+      if (el.dataset.want === name && !sharp && url) el.style.backgroundImage = `url("${url}")`;
+    });
     find(name).then((url) => {
       if (el.dataset.want !== name) return; // a newer picture was asked for meanwhile
       if (url) {
+        sharp = true;
         el.style.backgroundImage = `url("${url}")`;
       } else {
-        el.classList.add("is-empty");
-        el.dataset.file = `${name}.jpg`;
+        small(name).then((s) => {
+          if (s || el.dataset.want !== name) return;
+          el.classList.add("is-empty");
+          el.dataset.file = `${name}.jpg`;
+        });
       }
     });
   }
+
+  // Fetching ahead, in the order a visitor needs things: the yacht first, then the small copy of everything
+  // (about 170 KB in all), then the two deck plans. A deck's room pictures follow once its plan has arrived.
+  const allNames = () => openDecks.flatMap((deck) => [deck.plan, ...deck.rooms.map((room) => `${deck.id}-${room.id}`)]);
+  function fetchAhead() {
+    find(data.picture).then(() => {
+      allNames().forEach(small);
+      return Promise.all(openDecks.map((deck) => find(deck.plan)));
+    });
+  }
+  const roomsOf = (deck) => find(deck.plan).then(() => deck.rooms.forEach((room) => find(`${deck.id}-${room.id}`)));
 
   /* ================= Header ================= */
 
@@ -83,6 +115,7 @@
   $("yachtTitle").textContent = data.title;
   $("yachtIntro").textContent = data.intro;
   picture($("yachtPic"), data.picture);
+  fetchAhead();
   data.facts.forEach(([label, value]) => {
     const cell = make("div");
     cell.append(make("dt", "", label), make("dd", "", value));
@@ -130,7 +163,7 @@
       band.setAttribute("aria-hidden", "true");
     }
     Object.entries(deck.band).forEach(([side, value]) => { band.style[side] = `${value}%`; });
-    band.addEventListener("pointerenter", () => heat(deck, true));
+    band.addEventListener("pointerenter", () => { heat(deck, true); if (open) roomsOf(deck); });
     band.addEventListener("pointerleave", () => heat(deck, false));
     $("bands").append(band);
 
@@ -206,8 +239,8 @@
         el.addEventListener("blur", () => light(i, false));
       });
 
-      find(`${deck.id}-${room.id}`); // start fetching the room's picture now
     });
+    roomsOf(deck); // this deck's room pictures, once its plan is in
     $("dots").replaceChildren(...dots);
     $("roomList").replaceChildren(...rows);
   }
@@ -298,8 +331,16 @@
     return room ? { level: "room", deck, room } : { level: "deck", deck, room: null };
   }
 
+  // Where the yacht page was scrolled to when a deck or a room was opened, to come back to the same place.
+  let leftAt = 0;
+
   function route() {
     const next = read();
+    const leaving = Boolean(state) && state.level === "yacht" && next.level !== "yacht";
+    const returning = Boolean(state) && state.level !== "yacht" && next.level === "yacht";
+    if (leaving) leftAt = window.scrollY;
+    document.documentElement.dataset.level = next.level; // the sections below the yacht are only there on the yacht page
+    if (leaving) window.scrollTo(0, 0);
     if (next.deck) fillDeck(next.deck);
     if (next.room) fillRoom(next.deck, next.room, Boolean(state) && state.level === "room");
 
@@ -312,6 +353,8 @@
       const between = deeper ? next.level : state.level; // the level whose opening spot applies
       swap(views[state.level], views[next.level], deeper ? "in" : "out", oneStep ? origins[between] : [50, 50]);
     }
+
+    if (returning) window.scrollTo(0, leftAt);
 
     const moved = Boolean(state);
     state = next;

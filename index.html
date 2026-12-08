@@ -6,15 +6,17 @@
   <title>Halcyon | 62 metre motor yacht for charter</title>
   <meta name="description" content="Halcyon is a 62 metre motor yacht for charter, with four decks, six cabins and a crew of fifteen. Choose a deck, open its plan and walk through every room.">
   <meta name="theme-color" content="#06161f">
-  <script>document.documentElement.classList.add("js");</script>
+  <script>document.documentElement.classList.add("js"); document.documentElement.dataset.level = "yacht";</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="assets/yacht/yacht.webp" fetchpriority="high">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="bar">
     <a class="mark" href="#/" id="home"><span id="markName">Halcyon</span> <small id="markKind">62 metre motor yacht</small></a>
+    <nav class="bar-nav" id="barNav" aria-label="Sections of the page"></nav>
     <a class="btn btn-line" id="enquire" href="#">Ask about a charter</a>
   </header>
 
@@ -36,6 +38,8 @@
 
       <!-- The same decks as a list: the way in on phones and by keyboard -->
       <ol class="deck-list" id="deckList" aria-label="The decks, from the top down"></ol>
+
+      <a class="cue" id="cue" href="#life"></a>
 
       <div class="card" id="deckCard" hidden></div>
     </section>
@@ -78,9 +82,13 @@
     </section>
   </main>
 
+  <!-- Below the yacht: the sections that slide up over the picture. below.js builds them from config.js. -->
+  <div class="below" id="below"></div>
+
   <p class="place-read" id="placeRead" hidden></p>
 
   <script src="config.js"></script>
   <script src="app.js"></script>
+  <script src="below.js"></script>
 </body>
 </html>

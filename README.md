@@ -28,3 +28,17 @@ config.js       all the content
 app.js          deck picker, plans and room viewer
 guide.html      how the pictures were made
 ```
+
+## Below the yacht picture
+
+Under the first screen the page continues: the yacht in a sentence with four numbers, "A day on board" (the picture stays put while seven
+hours scroll past, each one a room you can step into), the four decks with the one you point at shown beside the list, the particulars,
+the two charter seasons, an enquiry form (for show: nothing is sent) and the foot. On a wide screen the yacht picture stays where it is
+and these sections slide up over it. `below.js` builds them from `below` in `config.js`; opening a deck or a room hides them, and coming
+back returns to the same place on the page.
+
+## Pictures and speed
+
+Each picture is a `.webp` with a small copy beside it (`<name>-s.webp`, about 10 KB) that is shown at once while the full one arrives.
+The full-size `.jpg` files are kept in `tools/halcyon/originals/`. A new picture dropped in as `.jpg` still works, without a small copy.
+Online: https://halcyon-yacht-demo.netlify.app (update with `python tools/halcyon/publish.py`).

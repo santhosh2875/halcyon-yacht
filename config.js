@@ -82,10 +82,90 @@ window.HALCYON = {
     {
       id: "lower",
       name: "Lower Deck",
-      line: "Four more guest cabins, the gym and the beach club at the waterline.",
+      line: "Three more guest cabins, the gym and the beach club at the waterline.",
       band: { left: 6, top: 68.5, width: 82, height: 8.5 },
     },
   ],
 
   closedNote: "Plan on request",
+
+  // ---------- The sections below the yacht picture (below.js builds them) ----------
+  // Like everything else here, the numbers, places and prices are invented for the demo.
+  below: {
+    nav: [["Life on board", "day"], ["The decks", "decks"], ["Particulars", "spec"], ["Charter", "charter"]],
+    cue: "Life on board",
+
+    life: {
+      eyebrow: "The yacht",
+      title: "Sixty-two metres of quiet, and nowhere you have to be.",
+      text: [
+        "Halcyon is chartered by one party at a time. Twelve guests, six cabins, and a crew of fifteen who know when to appear and when not to.",
+        "You choose the coast. The captain chooses the anchorage, usually one that nobody else has found yet.",
+      ],
+      // value, unit, what it counts
+      numbers: [[62, "m", "Length overall"], [12, "", "Guests in six cabins"], [15, "", "Crew on board"], [5000, "nm", "Range on one tank"]],
+    },
+
+    day: {
+      eyebrow: "A day on board",
+      title: "From first light to the last glass.",
+      text: "Nothing on Halcyon runs to a timetable, but most days find the same shape. Scroll through one of them.",
+      link: "Step inside",
+      // each moment is a room that already has a picture: deck id, room id
+      moments: [
+        { time: "07:00", deck: "upper", room: "bridge", title: "Sunrise with the captain", text: "Coffee in the wheelhouse while the anchor comes up. He will show you the day's chart if you ask, and hand you the wheel if you ask twice." },
+        { time: "09:00", deck: "main", room: "aft", title: "Breakfast, slowly", text: "Fruit, eggs the way you like them and bread baked an hour ago. Nobody clears a plate until you stand up." },
+        { time: "11:30", deck: "main", room: "pool", title: "The first swim", text: "The pool is heated and the sea is not. Most guests try both before lunch, and the crew has towels waiting at each." },
+        { time: "14:00", deck: "upper", room: "dining", title: "Lunch at anchor", text: "One long table in the open air, the catch from the morning market, and a bay you have to yourselves." },
+        { time: "18:30", deck: "upper", room: "lounge", title: "The quiet hour", text: "Windows on three sides and the light turning gold. Someone brings the drink you had yesterday without being asked." },
+        { time: "20:30", deck: "main", room: "dining", title: "Dinner for twelve", text: "Walnut, candlelight, and a chef who has been planning tonight since you mentioned your grandmother's risotto on Monday." },
+        { time: "23:30", deck: "upper", room: "suite", title: "Wake up somewhere else", text: "The yacht moves while you sleep. Tomorrow's view is already on its way to your window." },
+      ],
+    },
+
+    decks: {
+      eyebrow: "The decks",
+      title: "Four decks. One of them is yours alone.",
+      text: "Two decks are open to walk through here, room by room. Plans of the other two are sent with every enquiry.",
+      open: "Open the deck plan",
+    },
+
+    spec: {
+      eyebrow: "Particulars",
+      title: "Built to cross an ocean without spilling a glass.",
+      text: "Steel hull, aluminium superstructure, and stabilisers that work at anchor as well as under way.",
+      rows: [
+        ["Length overall", "62.0 m"], ["Beam", "11.4 m"], ["Draught", "3.5 m"], ["Launched", "2021"],
+        ["Guests", "12"], ["Cabins", "6"], ["Crew", "15"], ["Cruising speed", "14 knots"],
+        ["Top speed", "17 knots"], ["Range", "5,000 nm"],
+      ],
+      toysTitle: "In the garage",
+      toys: ["9.5 m limousine tender", "Two jet skis", "Four Seabobs", "Paddleboards and kayaks", "Dive gear for eight", "A slide from the sun deck"],
+    },
+
+    charter: {
+      eyebrow: "Charter",
+      title: "Two seas a year.",
+      seasons: [
+        { name: "Summer", months: "May to October", sea: "The Mediterranean", places: ["Amalfi and Capri", "Sardinia and Corsica", "The Balearics", "The Greek islands"], rate: "€460,000", per: "a week" },
+        { name: "Winter", months: "December to April", sea: "The Caribbean", places: ["St Barths", "Antigua", "The Grenadines", "The Virgin Islands"], rate: "€420,000", per: "a week" },
+      ],
+      from: "From",
+      note: "The rate covers the yacht and her crew of fifteen. Food, drink, fuel and berths are charged at cost, usually about a third on top.",
+    },
+
+    ask: {
+      eyebrow: "Enquire",
+      title: "Tell us when, and who is coming.",
+      text: "The charter desk answers within a day, with dates, a sample route and the plans of all four decks.",
+      fields: { name: "Your name", email: "Email", when: "When", guests: "Guests", note: "Anything we should know" },
+      whens: ["This summer", "This winter", "Next summer", "Next winter", "Not sure yet"],
+      button: "Send the enquiry",
+      bad: "Please add your name and a valid email address.",
+      done: "Thank you. This is a demo site, so nothing was sent.",
+    },
+
+    foot: "Demo site. The yacht, prices and contact details are invented, and the pictures are computer-generated.",
+    top: "Back to the yacht",
+  },
 };
